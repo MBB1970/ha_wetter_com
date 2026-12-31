@@ -27,7 +27,65 @@ class WettercomSensorDescription(SensorEntityDescription):
     attrs_fn: Callable[[WettercomCoordinator], dict[str, Any]] | None = None
 
 
+def _fmt_date(date: str) -> str:
+    """2027-01-01 -> 01.01.2027."""
+    y, m, d = date.split("-")
+    return f"{d}.{m}.{y}"
+
+
+def _fmt_hours(value: float) -> str:
+    """3.25 -> '3,3' (deutsches Komma)."""
+    return f"{value:.1f}".replace(".", ",")
+
+
+def _day_lines(c: WettercomCoordinator, n: int = 8) -> list[str]:
+    return [f"{_fmt_date(d['date'])}: {_fmt_hours(d['sun_hours'])} h" for d in c.days[:n]]
+
+
+def _day_value(c: WettercomCoordinator, idx: int):
+    return c.days[idx]["sun_hours"] if len(c.days) > idx else None
+
+
+def _day_attrs(c: WettercomCoordinator, idx: int) -> dict[str, Any]:
+    if len(c.days) <= idx:
+        return {}
+    d = c.days[idx]
+    datum = _fmt_date(d["date"])
+    return {
+        "datum": datum,
+        "datum_iso": d["date"],
+        "text": f"Am {datum} scheint die Sonne {_fmt_hours(d['sun_hours'])} h",
+    }
+
+
+DAY_SENSORS: tuple[WettercomSensorDescription, ...] = tuple(
+    WettercomSensorDescription(
+        key=f"sun_day_{i + 1}",
+        name=f"Sonnenstunden Tag {i + 1}",
+        device_class=SensorDeviceClass.DURATION,
+        native_unit_of_measurement=UnitOfTime.HOURS,
+        suggested_display_precision=1,
+        icon="mdi:weather-sunny",
+        value_fn=lambda c, i=i: _day_value(c, i),
+        attrs_fn=lambda c, i=i: _day_attrs(c, i),
+    )
+    for i in range(8)
+)
+
 SENSORS: tuple[WettercomSensorDescription, ...] = (
+    WettercomSensorDescription(
+        key="sun_overview",
+        name="Sonnenstunden Übersicht 8 Tage",
+        icon="mdi:calendar-week",
+        value_fn=lambda c: " | ".join(_day_lines(c, 8)) if c.days else None,
+        attrs_fn=lambda c: {
+            "zeilen": _day_lines(c, 8),
+            "tage": [
+                {"datum": _fmt_date(d["date"]), "sonnenstunden": d["sun_hours"]}
+                for d in c.days[:8]
+            ],
+        },
+    ),
     WettercomSensorDescription(
         key="sun_8d",
         name="Sonnenstunden 8 Tage",
@@ -82,7 +140,7 @@ async def async_setup_entry(
     hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
 ) -> None:
     coordinator: WettercomCoordinator = entry.runtime_data
-    async_add_entities(WettercomSensor(coordinator, d) for d in SENSORS)
+    async_add_entities(WettercomSensor(coordinator, d) for d in (*SENSORS, *DAY_SENSORS))
 
 
 class WettercomSensor(CoordinatorEntity[WettercomCoordinator], SensorEntity):

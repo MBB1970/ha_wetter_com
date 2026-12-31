@@ -21,6 +21,8 @@ Beim Einrichten wird keine API-Abfrage gestellt, der Key wird also nicht geprüf
 |---|---|
 | `sensor.sonnenstunden_8_tage` | Summe der Sonnenstunden der nächsten 8 Tage |
 | `sensor.sonnenstunden_14_tage` | Summe der nächsten 14 Tage |
+| `sensor.sonnenstunden_ubersicht_8_tage` | Text mit allen 8 Tagen, z. B. `01.01.2027: 0,0 h \| 02.01.2027: 3,2 h ...` |
+| `sensor.sonnenstunden_tag_1` … `_tag_8` | Sonnenstunden je Tag, Attribute `datum` und `text` ("Am 01.01.2027 scheint die Sonne 0,0 h") |
 | `sensor.sonnenstunden_tageswerte` | Anzahl Tage, Attribute: Liste `tage` und jedes Datum mit seinem Wert |
 | `sensor.wetter_com_abfragen_monat` | Abfragen im laufenden Monat, Attribute `limit`, `verbleibend`, `monat` |
 | `sensor.wetter_com_letzter_abruf` | Zeitpunkt des letzten erfolgreichen Abrufs |
@@ -46,3 +48,4 @@ target:
 - Der Zähler springt am Monatsersten auf 0 (Kalendermonat).
 - Zähler und letzte Werte überstehen einen Neustart.
 - Bei ungenauen Werten oder leeren Sensoren: Logs unter `custom_components.wettercom_sonne` prüfen.
+- Das Icon liegt in `custom_components/wettercom_sonne/brand/` und wird von Home Assistant ab 2026.3 direkt verwendet.
