@@ -1,0 +1,30 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "wetter.com sunshine hours",
+        "description": "API key from Meteonomiqs/wetter.com and location. No request is made during setup.",
+        "data": {
+          "api_key": "API key",
+          "latitude": "Latitude",
+          "longitude": "Longitude"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "The integration is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Settings",
+        "data": {
+          "monthly_limit": "Requests per month (limit)",
+          "fetch_time": "Time of the daily fetch",
+          "include_today": "Include today"
+        }
+      }
+    }
+  }
+}

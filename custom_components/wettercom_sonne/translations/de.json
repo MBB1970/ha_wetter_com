@@ -1,0 +1,30 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "wetter.com Sonnenstunden",
+        "description": "API-Key von Meteonomiqs/wetter.com und Standort. Beim Einrichten wird keine Abfrage gestellt.",
+        "data": {
+          "api_key": "API-Key",
+          "latitude": "Breitengrad",
+          "longitude": "Längengrad"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Die Integration ist bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Einstellungen",
+        "data": {
+          "monthly_limit": "Abfragen pro Monat (Limit)",
+          "fetch_time": "Uhrzeit des täglichen Abrufs",
+          "include_today": "Heutigen Tag mitzählen"
+        }
+      }
+    }
+  }
+}
